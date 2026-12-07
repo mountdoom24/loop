@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>&#8203;</title>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; background: #000; overflow: hidden; cursor: none; }
+  video { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: contain; background: #000; pointer-events: none; }
+</style>
+</head>
+<body>
+<video id="v" src="video.mp4" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>
+<script>
+  var v = document.getElementById('v');
+  v.controls = false;
+  v.play().catch(function () {});
+
+  function unmute() { if (v.muted) { v.muted = false; v.volume = 1; } }
+
+  function toggleFullscreen() {
+    var d = document;
+    if (d.fullscreenElement || d.webkitFullscreenElement) {
+      (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    } else {
+      var el = d.documentElement;
+      (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+    }
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key.toLowerCase();
+    if (e.code === 'Space') {
+      e.preventDefault(); unmute();
+      if (v.paused) v.play(); else v.pause();
+    } else if (k === 'f') {
+      e.preventDefault(); unmute(); toggleFullscreen();
+    } else if (k === 'r') {
+      e.preventDefault(); unmute(); v.loop = !v.loop;
+    } else if (k === 'm') {
+      e.preventDefault(); v.muted = !v.muted; if (!v.muted) v.volume = 1;
+    }
+  });
+
+  // Loop back to the start when repeat is on (covers browsers that ignore loop on end)
+  v.addEventListener('ended', function () { if (v.loop) { v.currentTime = 0; v.play(); } });
+
+  document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+</script>
+</body>
+</html>
